@@ -49,7 +49,7 @@ Any TRIPpy simulation requires forcing files, parameter files, and generate outp
 ## Running examples
 ### Regional simulation
 
-This example simulates the Paraná river flow for the year 2019 at 0.1° resolution, forced by total runoff [kg m<sup>2</sup>s<sup>-1</sup>] from the WRF model. 
+This example simulates the Paraná river flow for the year 2019 at 0.1° resolution, forced by total runoff [kg m<sup>2</sup> s<sup>-1</sup>] from the WRF model. 
 To run the simulation execute:
 ```
 $ conda activate TRIPpy
@@ -65,7 +65,7 @@ If there are not error messages **congratulations! You have run your first TRIPp
 
 ### Global simulation
 
-This example simulates the flow of all rivers in the world (except in Antarctica) for the period 2001-2010 at 0.25° resolution, forced by total runoff [kg m<sup>2</sup>s<sup>-1</sup>] from the HadGEM3-GC31-HM-hist-1950_r1i1p1f1 simulation produced by the HadGEM3-GC31 GCM in the framework of the HighResMIP-CMIP6.
+This example simulates the flow of all rivers in the world (except in Antarctica) for the period 2001-2010 at 0.25° resolution, forced by total runoff [kg m<sup>2</sup> s<sup>-1</sup>] from the HadGEM3-GC31-HM-hist-1950_r1i1p1f1 simulation produced by the HadGEM3-GC31 GCM in the framework of the HighResMIP-CMIP6.
  
 To run the simulation execute:
 ```
