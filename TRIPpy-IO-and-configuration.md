@@ -34,8 +34,7 @@ For gridded data (forcings, parameters, and outputs), NetCDF is the only support
 * Flow sequence is an integer label that indicates the hierarchy of the grid cell in the river catchment, being 1 for grid cells that do not receive input from neighbors and maximum (in the catchment) at river mouth (see schematic example figure below). It is a parameter that can be estimated from the flow direction. In future TRIPpy releases it is expected to provide functions to calculate it within the model preprocessing. 
 * A second file with parameters is generated during the preprocessing. This file includes the variables named `length`, `next_y`, and `next_x`. The former is the river length [m] between two connected grid cells, while `next_y` and `next_x` indicates the (y,x) location of the next downstream point.
  
-![image](https://github.com/ovmuller/TRIPpy/assets/52465917/5b1e13e6-2051-4033-8b97-2ca07ce8a3cf)
-Schematic example of flow direction and flow sequence parameters.
+![image](https://github.com/ovmuller/TRIPpy/assets/52465917/5b1e13e6-2051-4033-8b97-2ca07ce8a3cf "Schematic example of flow direction and flow sequence parameters.")
 
 ### Outputs
 * In all simulations the first output is the `namelist.output`, which basically log the configuration of the simulation. It basically takes the configuration set in `namelist.input` and completes it with default values when there are omitted variables in `namelist.input`.  
