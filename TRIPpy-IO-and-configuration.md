@@ -17,7 +17,11 @@ The model simulation key steps are:
 
 The key part of the configuration and basic information about the outputs is displayed on the screen.
 
+## Output grid
+Forcings and parameters not necessarily share the same grid. Output files adopt the grid of the river network, i.e., in steps (3) and (4) of the model workflow, the forcings are regridded to the parameters grid by applying the nearest-neighbour interpolation.
+
 ## IO (Input/Output) files
 For gridded data (forcings, parameters, and outputs), NetCDF is the only supported format.
 
-The forcing files must include a variable named `runoff_flux` expressed in [kg m<sup>2<\sup> s<sup>-1<\sup>] 
+The forcing files must include a variable named `runoff_flux` expressed in [kg m<sup>2</sup> s<sup>-1</sup>]. The varying dimension will be latitude, longitude, and time. TRIPpy is ready to load one file per year of simulation. If you have daily or monthly forcings, aggregate them on annual basis using `cdo` command.
+
