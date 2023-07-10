@@ -26,5 +26,9 @@ For gridded data (forcings, parameters, and outputs), NetCDF is the only support
 ### Forcings
 * The forcing files must include a variable named `runoff_flux` expressed in [kg m<sup>2</sup> s<sup>-1</sup>] with latitude, longitude, and time as varying dimensions. 
 * TRIPpy is ready to load one file per year of simulation. If you have daily or monthly forcings, aggregate them on annual basis using [cdo](https://www.met.reading.ac.uk/~jonathan/cdo/) command.
-* The forcing filenames may be defined by the user. The only requirement is the suffix YYYY.nc, where YYYY are four digits indicating the year of the forcing.
+* The forcing filenames are defined by the user. The only requirement is the suffix YYYY.nc, where YYYY are four digits indicating the year of the forcing.
+
+### Parameters
+* The main parameter file describe the river network. It must include two variables
+*  
 
