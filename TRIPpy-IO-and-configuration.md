@@ -20,7 +20,7 @@ The key part of the configuration and basic information about the outputs is dis
 ## Output grid
 Forcings and parameters not necessarily share the same grid. Output files adopt the grid of the river network, i.e., in steps (3) and (4) of the model workflow, the forcings are regridded to the parameters grid by applying the nearest-neighbour interpolation.
 
-## IO (Input/Output) files
+## IO files
 For gridded data (forcings, parameters, and outputs), NetCDF is the only supported format.
 
 ### Forcings
