@@ -61,7 +61,7 @@ The `conda` command activates the environment with the python packages needed by
 The `namelist.input` is the file used by TRIPpy to read the configuration of the simulation. The `ln` command creates a symbolic link of `namelist.input.regional`, thus `namelist.input` adopts the configuration specified for the regional simulation.<br>
 The `python3` command executes the simulation and displays information of the simulation on the screen.<br>
 
-If there are not error messages **congratulations! You have run your first TRIPpy simulation.** Check the output files in `./data/output/regional/`.<br>
+If there are not error messages **congratulations! You have run your first TRIPpy regional simulation.** Check the output files in `./data/output/regional/`.<br>
 
 ### Global simulation
 
@@ -78,5 +78,5 @@ The `conda` command activates the environment with the python packages needed by
 The `namelist.input` is the file used by TRIPpy to read the configuration of the simulation. The `ln` command creates a symbolic link of `namelist.input.global`, thus `namelist.input` adopts the configuration specified for the global simulation.<br>
 The `python3` command executes the simulation and displays information of the simulation on the screen.<br>
 
-If there are not error messages **congratulations! You have run your first TRIPpy simulation.** Check the output files in `./data/output/global/`.<br>
+If there are not error messages **congratulations! You have run your first global TRIPpy simulation.** Check the output files in `./data/output/global/`.<br>
 
