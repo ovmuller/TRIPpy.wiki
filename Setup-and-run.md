@@ -80,5 +80,3 @@ The `python3` command executes the simulation and displays information of the si
 
 If there are not error messages **congratulations! You have run your first TRIPpy simulation.** Check the output files in `./data/output/global/`.<br>
 
-## Model workflow
-
