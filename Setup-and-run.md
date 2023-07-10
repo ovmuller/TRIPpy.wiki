@@ -29,7 +29,7 @@ The TRIPpy.X.Y directory includes:
     │   │   └── land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_YYYY.nc
     │   └── regional
     │       └── TRF_monthly_wrf_fcsts_2019.nc
-    │── params
+    ├── params
     │   ├── global
     │   │   └── DRT_qd_dir_seq.nc
     │   └── regional
