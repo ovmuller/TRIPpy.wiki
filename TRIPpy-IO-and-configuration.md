@@ -49,7 +49,7 @@ The entire configuration of a given TRIPpy simulation is provided in the `nameli
 
 |     Option Name      |     Default Value    | Variable Type |  Description                                                                                                                          |
 |----------------------|----------------------|---------------|---------------------------------------------------------------------------|
-| `forcing_path`       | `./data/forcings/`   | character     | Relative or absolute path to the directory with the forcing files |
+| <code>forcing_path</code>       | `./data/forcings/`   | character     | Relative or absolute path to the directory with the forcing files |
 | `forcing_prefix`     | `total_runoff_flux_` | character     | Prefix of forcing netCDF files.|
 | `output_path`        | `./data/output/`     | character     | Relative or absolute path to store the output files. |
 | `output_prefix`      | `river_flow_`        | character     | Prefix of output netCDF files of the spinup and the simulation. |
