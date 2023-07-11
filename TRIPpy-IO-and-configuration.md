@@ -42,3 +42,5 @@ For gridded data (forcings, parameters, and outputs), NetCDF is the only support
 * The spinup and simulation output files are store by time-step. These files include two variables named `outflow` [kg s<sup>-1</sup>], and `storage` [kg].
 * The spinup output filenames start with the prefix set by the user, completed with 'spincycleX_spinyearY_tZZZ.nc', where X is the spinup cycle number starting from 0, Y is the spinup year number starting from 0, and ZZZ is the timestep starting from 0. 
 * The simulation output filenames start with the prefix set by the user, completed with 'YYYY_tZZZ.nc', where YYYY is the simulated year expressed with four digits, and ZZZ is the timestep starting from 0 for each year. 
+
+## Configuration
