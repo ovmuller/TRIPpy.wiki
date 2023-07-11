@@ -44,3 +44,33 @@ For gridded data (forcings, parameters, and outputs), NetCDF is the only support
 * The simulation output filenames start with the prefix set by the user, completed with 'YYYY_tZZZ.nc', where YYYY is the simulated year expressed with four digits, and ZZZ is the timestep starting from 0 for each year. 
 
 ## Configuration
+
+The entire configuration of a given TRIPpy simulation is provided in the `namelist.input` file. The following table presents a complete list of options for `namelist.input`:
+
+|     Option Name      |     Default Value    | Variable Type |  Description                                                                                                                          |
+|----------------------|----------------------|---------------|---------------------------------------------------------------------------|
+| `forcing_path`       | `./data/forcings/`   | character     | Relative or absolute path to the directory with the forcing files |
+| `forcing_prefix`     | `total_runoff_flux_` | character     | Prefix of forcing netCDF files.|
+| `output_path`        | `./data/output/`     | character     | Relative or absolute path to store the output files. |
+| `output_prefix`      | `river_flow_`        | character     | Prefix of output netCDF files of the spinup and the simulation. |
+| `params_path`        | `./data/params/'     | character     | Relative or absolute path to the directory with the parameter files.|
+| `params_ifile`       | `river_network.nc`   | character     | Filename of the file containing the flow direction and the flow sequence, which defines the river network. |
+| `direction_long_name`| `flow_direction`     | character     | Long_name for the netCDF flow direction parameter, part of `params_ifile`.
+| `sequence_long_name` | `flow_sequence`      | character     | Long_name for the netCDF flow sequence parameter, part of `params_ifile`.
+| `preproc`            | `False`              | boolean       | `True`: The preprocessing will be performed. It means that length, next_x, and next_y will be calculated from the river network. `False`: The preprocessing is omitted. It means that length, next_x, next_y, were already calculated in the file `params_ofile`. Note: The preprocessing sometimes takes longer than the simulation itself. Thus, if it was already calculated for the river network of interest in a previous simulation, omit it by setting this option as `False`. |
+| `params_ofile`       | `aux_params.nc`      | character     | Filename of the file containing the auxiliary parameters (length, next_y, and next_x) calculated during the preprocessing. If `preproc = False`, TRIPpy will load the auxiliary parameters from `params_ofile`. |
+| `length_long_name`   | `TRIPpy_flow_length` | character     | Long_name for the netCDF flow length parameter, part of `params_ofile`. |
+| `next_y_long_name`   | `TRIPpy_next_y`      | character     | Long_name for the netCDF next_y parameter, part of `params_ofile`. |
+| `next_x_long_name`   | `TRIPpy_next_x`      | character     | Long_name for the netCDF next_x parameter, part of `params_ofile`. |
+| `restart`            | `False`              | boolean       | `True`: The simulation restarts from the time-step set in `restart_t` of the file set in `restart_file`. Check that `spinup_cycles` and `spinup_years` are both set to 0. `False`: The simulation starts from scratch. |
+| `restart_file`       | ``                   | character     | Filename of the output file from where the simulation will be restarted.|
+| `restart_t`          | `0`                  | integer       | Time-step of the `restart_file` from when the simulation will be restarted. |
+| `spinup_years`       | `1`                  | integer       | Number of spinup years per cycle. The corresponding forcing files must be available to run the spinup.|
+| `spinup_cycles`      | `1`                  | integer       | Number of spinup cycles. Each cycle runs `spinup_years`. For instance, if spinup_years=2, spinup_cycles=3, and start=2001, the model runs 6 years of spinup sequentially forced by years 2001, 2002, 2001, 2002, 2001, and 2002.|
+| `start`              | `2000`               | integer       | Four digits indicating the first year of simulation. It is also used to initiate the spinup, and the restart when `restart = True`. |
+| `end`                | `2000`               | integer       | Four digits indicating the last year of simulation.|
+| `speed`              | `0.5`                | float         | Flow velocity parameter in [m s<sup>-1</sup>]. It is fix in time and space. |
+| `meander`            | `1.4`                | float.        | Meandering ratio parameter [dimensionless]. It should be >= 1. The river length between two connected grid cells is calculated as l=m.d, where m is the meandering ratio, and d is the linear distance between the grid cells. |
+
+# rivers_timestep: Timestep of the simulations. This integer value is multiplied by the timestep of the forcings to get the timestep of the simulation. Currently should be set as 1, thus the simulation timestep adopts the forcing timesteps. In future version is expected to makes it more flexible, for instance, allowing the simulation at monthly time-scale from daily forcings.
+# antarctica: [True] when the river network defined in the params_ifile includes Antarctica. This flag is needed given that several checks are needed when the Antarctica is part of the domain given the number of exceptions arise around the latitude -90, in particular, around the South Pole, which has much more than eight neigbours present in any other gridcell.
