@@ -7,7 +7,7 @@ As indicated in the examples, `python TRIPpy.py` executes the simulation followi
     ├── params
     └── output
 ``` 
-If your experiment includes more than one simulation, subdirectories within the three directories named with the simulation name is recommended. For instance, in the provided examples we used `regional` and `global`.
+If your experiment includes more than one simulation, it is recommended to create subdirectories, within the three directories, named with something referring to each simulation. For instance, in the provided examples we created subdirectories called `regional` and `global`.
 
 The key steps of the model code when a simulation is carried out are:
 1. It reads the configuration from the `namelist.input` file, and writes the `namelist.output` in the `output` directory. `namelist.ouput` includes all the configuration variables defined in `namelist.input` along with those variables that adopt default values as they were not defined (if any).
