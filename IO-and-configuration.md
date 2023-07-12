@@ -15,7 +15,7 @@ The key steps of the model code when a simulation is carried out are:
 3. It runs the spinup. The rivers are initially empty (no flow). To generate a reasonable initial state of river flow, it is recommended to run at least one year of spinup. It is done by setting `spinup_years`>0 and `spinup_cycles`>0. To run the spinup, the model loads forcing files from the `forcings` directory and simulates the river flow. The spinup outputs are stored in the `output` directory.  
 4. It runs the simulation. The model loads forcing files from the `forcings` directory and simulates the river flow. The spinup outputs are stored in the `output` directory. 
 
-The key part of the configuration and basic information about the outputs is displayed on the screen.
+The key part of the configuration and basic information about the outputs are displayed on the screen.
 
 ## Output grid
 Forcings and parameters not necessarily share the same grid. Output files adopt the grid of the river network, i.e., in steps (3) and (4) of the model workflow, the forcings are regridded to the parameters grid by applying the nearest-neighbour interpolation.
