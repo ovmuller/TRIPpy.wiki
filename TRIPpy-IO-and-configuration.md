@@ -45,7 +45,7 @@ For gridded data (forcings, parameters, and outputs), NetCDF is the only support
 
 ## Configuration
 
-The entire configuration of a given TRIPpy simulation is provided in the `namelist.input` file. The following table presents a complete list of options in `namelist.input`:
+The entire configuration of a given TRIPpy simulation is provided in `namelist.input`, which can be either a file or a soft link to another file as shown in the [examples](https://github.com/ovmuller/TRIPpy/wiki/Setup-and-run#running-examples). The following table presents a complete list of options in `namelist.input`:
 
 |     Option Name      |     Default Value    | Variable Type |  Description                                                                                                                          |
 |----------------------|----------------------|---------------|---------------------------------------------------------------------------|
