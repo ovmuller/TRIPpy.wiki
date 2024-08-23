@@ -1,3 +1,5 @@
+# 1 Home
+
 Welcome to the TRIPpy wiki!
 
 ## 1.1 Brief description
