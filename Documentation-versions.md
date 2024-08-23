@@ -1,5 +1,3 @@
-# Documentation Index
-
 ## TRIPpy v2.0
 - [Home](Home)
 - [Setup and examples for running](Setup and examples for running)
