@@ -1,4 +1,4 @@
-# 1 Home
+# 1. Home
 
 Welcome to the TRIPpy wiki!
 
