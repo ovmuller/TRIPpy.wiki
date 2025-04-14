@@ -573,8 +573,208 @@ Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_g
 
 If there are not error messages **congratulations! You have run your first global TRIPpy simulation.** Check the output files in `./data/output/global/`.<br>
 
+# 3. IO, Configuration, and Run
+
+## 3.1 TRIPpy workflow
+
+As indicated in the [examples](https://github.com/ovmuller/TRIPpy/wiki/2.-Setup-and-examples-for-running#22-examples-for-running), `python TRIPpy.v2.0.py` executes the simulation following the configuration set in `namelist.input`. Although it is not mandatory, the simulation files are typically organised in three directories: 
+```
+└── data
+    ├── forcings
+    ├── params
+    └── output
+``` 
+If your experiment includes calibration the `obs` directory is needed within `data`. If your experiment includes more than one simulation, it is recommended to create subdirectories, within the three directories, named with something referring to each simulation. For instance, in the provided [examples](https://github.com/ovmuller/TRIPpy/wiki/2.-Setup-and-examples-for-running#22-examples-for-running) we created subdirectories called `regional` and `global`.
+
+The workflow is definded in the `namelist.input` and may include any combination of the following modules: `preprocess`, `calibrate`, and `run`. The `preprocess` module prepares needed parameters to run a simulation. The `calibrate` module evaluates the best pair of speed and meander parameters for each sub-basin with observations. The `run` module executes a single simulations.
+
+The key steps of any complete simulation includes:
+1. It reads the configuration from the `namelist.input` file, and writes the `namelist.output.TRIPpy_v2.0` in the same directory. `namelist.ouput.TRIPpy_v2.0` includes all the configuration variables defined in `namelist.input` along with those variables that adopt default values as they were not defined (if any).
+2. The model loads the river network and related parameters from the `params` directory. If preprocessing is activated (`preprocess = .true.`) in `namelist.input`, then the related parameters are calculated and stored in the same `params` directory. If you plan to run more simulations using the same river network, you can deactivate it (`preprocess = .false.`) and the model will load the river network related parameters from the files provided in the `run` section.
+3. It runs the spinup. The rivers are initially empty (no flow). To generate a reasonable initial state of river flow, it is recommended to run at least one year of spinup. It is done by setting `spinup_years`>0 and `spinup_cycles`>0. To run the spinup, the model loads forcing files from the `forcings` directory and simulates the river flow. The spinup outputs are stored in the `output` directory.  
+4. It runs the simulation. The model loads forcing files from the `forcings` directory and simulates the river flow. The spinup outputs are stored in the `output` directory.
+5. If calibration is activated, the model runs a separate spinup and simulation for each combination of speed and meander proposed in the namelist. It reads the observations and compares the results of each simulation with the most upstream monitored basins, evaluates the performance, and selects the best pair of parameters for those sub-basins. Once the upstream sub-basins are calibrated, the process is repeated for the next set of downstream sub-basins. This continues until the best parameters are determined for the observations closest to the river mouth.
+
+The key part of the configuration and basic information about the outputs are displayed on the screen. Most information can be displayed on the screen if the verboze mode is activated by doing: `python TRIPpy.v2.0.py -v`.
+
+## 3.2 Output grid
+Forcings and parameters do not necessarily share the same grid. The output files adopt the grid of the river network. In steps (3) and (4) of the model workflow, the forcings are regridded to the parameters grid by applying the nearest-neighbour interpolation. The next figure shows how the domain and grid vary between the forcings, the mandatory parameters, and the output files.
+
+![image](https://github.com/ovmuller/TRIPpy/assets/52465917/4da95ba8-b727-471d-9b20-82d680bc24a4)
+*Domain and grid of: forcings (left), parameters (center), and outputs (right).*
+
+## 3.3 IO files
+For gridded data (forcings, parameters, and outputs), NetCDF is the only supported format. The observations data is required in txt format.
+
+### Forcings
+* The forcing files must include a variable named `runoff_flux` expressed in [kg m<sup>2</sup> s<sup>-1</sup>] with latitude, longitude, and time as varying dimensions. 
+* TRIPpy is ready to load one file per year of simulation. If you have daily or monthly forcings, aggregate them on annual basis using `cdo` command.
+* The forcing filenames are defined by the user. The only requirement is the suffix YYYY.nc, where YYYY are four digits indicating the year of the forcing.
+
+### Parameters
+* The main parameter file describe the river network. It must include two variables named by default as `flow_direction` and `flow_sequence`, although the user may use different names for that variables. Similarly, the filename is defined by the user. Their varying dimensions are latitude (from south to north) and longitude (from west to east).
+* Flow direction is an integer in the range [0-12], which defines the direction of the flow for each grid cell. Zero (0) is used for grid cells in the ocean or those where the simulation is not wanted (e.g., outside a delimited basin as in the provided [regional example](https://github.com/ovmuller/TRIPpy/wiki/2.-Setup-and-examples-for-running#regional-simulation). One (1) indicates flow to the north, two (2) to the northeast, ..., and eight (8) to the northwest. Nine (9) indicates exhoreic outlet. Twelve (12) indicates endhoreic outlet. Ten and eleven (10, 11) are not used. See schematic example figure below.
+* Flow sequence is an integer label that indicates the hierarchy of the grid cell in the river catchment, being 1 for grid cells that do not receive input from neighbors and maximum (in the catchment) at river mouth (see schematic example figure below). It is a parameter that can be estimated from the flow direction. In future TRIPpy releases it is expected to provide functions to calculate it within the model preprocessing. 
+* Two extra files with parameters are generated during the preprocessing. The first file includes the variables named `length`, `next_y`, and `next_x`. The former is the river length [m] between two connected grid cells, while `next_y` and `next_x` indicates the (y,x) location of the next downstream point. The second file includes the variables `speed` and `meander` with fixed values for the entire domain, but it could be provided by the user, or set with more adequate values during the calibration process.
+ 
+![image](https://github.com/ovmuller/TRIPpy/assets/52465917/5b1e13e6-2051-4033-8b97-2ca07ce8a3cf)<br>
+*Schematic example of flow direction and flow sequence parameters.*
+
+### Observations
+Observations are required when calibration is activated. The model is usually calibrated with observations from the [Global Runoff Data Centre (GRDC)](https://portal.grdc.bafg.de). Thus, observation files follow the GRDC format with a few adaptations:
+1. **Time-step Adjustment**:  
+   - Daily values are replaced by monthly values if the model time-step is monthly.  
+   - This can be done using any datasheet software or a custom Python script.
+2. **Time-series Synchronization**:  
+   - The time series should start on the same date as the simulation.  
+   - Remove any observations from dates prior to the start of the simulation.
+3. **Metadata Requirements**:  
+   - Include the station's longitude and latitude in the model within the metadata at the beginning of the file.  
+   - The station's location in the model can be determined by analyzing the parameter flow sequence.
+   - Indicates the next downstream station ID available in the observation directory. If this is the last station, set the next downstream station ID with "-".
+4. **File Naming Convention**:  
+   - The observation filename must consist of the station ID with any suffix.
+
+Here is an example of the station Corrientes in Argentina (Paraná river). The filename is `3265300_Q_Month.CMD.txt`:
+```
+# Title:                 GRDC STATION DATA FILE
+#                        --------------
+# Format:                DOS-ASCII
+# Field delimiter:       ;
+# missing values are indicated by -999.000
+#
+# file generation date:  2024-08-12
+#
+# GRDC-No.:              3265300
+# River:                 RIO PARANA
+# Station:               CORRIENTES
+# Country:               AR
+# Latitude (DD):       -27.97
+# Longitude (DD):      -58.85
+# Latitude (MODEL):    -27.96875
+# Longitude (MODEL):   -58.84375
+# Catchment area (km²):      1950000.0
+# Altitude (m ASL):        60.0
+# Next downstream station:      3265601
+# Remarks:
+# Owner of original data: Argentina - Subsecretaría de Recursos Hídricos
+#************************************************************
+#
+# Data Set Content:      MEAN DAILY DISCHARGE (Q)
+#                        --------------------
+# Unit of measure:                  m³/s
+# Time series:           1904-01 - 2021-08
+# No. of years:          118
+# Last update:           2022-10-17
+#
+# Table Header:
+#     YYYY-MM Date
+#     Value   - estimated from daily data
+#************************************************************
+#
+# Data lines: 240
+# DATA
+YYYY-MM; Value
+2001-01; 17518.227
+2001-02; 22343.728
+2001-03; 21461.817
+2001-04; 17837.591
+...
+```
+
+### Outputs
+* In all simulations the first output is the `namelist.output.TRIPpy_v2.0`, which basically log the configuration of the simulation. It basically takes the configuration set in `namelist.input` and completes it with default values when there are omitted variables in `namelist.input`.  
+* The spinup and simulation output files are store by time-step. These files include two variables named `outflow` [kg s<sup>-1</sup>], and `storage` [kg].
+* The spinup and simulation outputs get the grid and domain from the parameters (see previous figure). Note that grid cells with flow direction set to zero get missing value in the output files. 
+* The spinup output filenames start with the prefix set by the user, completed with 'spincycleX_spinyearY_tZZZ.nc', where X is the spinup cycle number starting from 0, Y is the spinup year number starting from 0, and ZZZ is the timestep starting from 0. 
+* The simulation output filenames start with the prefix set by the user, completed with 'YYYY_tZZZ.nc', where YYYY is the simulated year expressed with four digits, and ZZZ is the timestep starting from 0 for each year.
+* When calibration is activated, the model generates calibration_tier_N.txt files that record the correlation scores obtained by comparing each tested simulation against observations for each station. The calibration is performed in a cascade, starting with the most upstream monitored sub-basins. Once these sub-basins are calibrated, the process moves downstream to the next tier. In the generated files, N starts at 0 for stations with no further downstream stations and increases as you move upstream. However, in the model, the calibration actually begins upstream and progresses downstream. During the calibration process, figures (named STID.png, where STID are 7 digits) are generated showing the performance of each pair of parameters tested.
 
 
+![3265300](https://github.com/user-attachments/assets/5812ce27-a118-4af5-8a2e-be186c893251)<br>
+*Example of output figure for a station in the regional example.*
+
+## 3.4 Configuration
+
+The entire configuration of a given TRIPpy simulation is provided in `namelist.input`, which can be either a file or a soft link to another file as shown in the [examples](https://github.com/ovmuller/TRIPpy/wiki/2.-Setup-and-examples-for-running). The following table presents a complete list of options in `namelist.input`:
+
+### Workflow Options
+
+| Option Name    | Default Value | Variable Type | Description                                                                                      |
+|----------------|---------------|---------------|--------------------------------------------------------------------------------------------------|
+| <samp>preprocess</samp> | <samp>.false.</samp>  | boolean       | Enables preprocessing.   |
+| <samp>calibrate</samp>  | <samp>.false.</samp>  | boolean       | Enables calibration.     |
+| <samp>run</samp>        | <samp>.false.</samp>  | boolean       | Enables running.         |
+
+### Preprocessing Options
+
+|     Option Name             |     Default Value                | Variable Type |  Description                                                                                      |
+|-----------------------------|----------------------------------|---------------|--------------------------------------------------------------------------------------------------|
+| <samp>p_params_path</samp>  | <samp>'./data/params/'</samp> | character     | Path to the directory with parameter files used in preprocessing.                                 |
+| <samp>p_dir_seq_ifile</samp> | <samp>'DRT_16th_dir_seq.LPB.nc'</samp> | character     | Filename of the file containing the flow direction and sequence for preprocessing.                |
+| <samp>p_length_next_ofile</samp> | <samp>'P_DRT_16th_length_next.LPB.nc'</samp> | character     | Filename of the file containing length and next grid cells information generated during preprocessing. |
+| <samp>p_antarctica</samp>   | <samp>'.false.'</samp>               | boolean       | Enables extra checks for circular domain handling when Antarctica is included in the domain.                   |
+| <samp>p_speed</samp>        | <samp>0.5</samp>                  | float         | Flow velocity parameter in [m s<sup>-1</sup>]. Fixed in time and space.                          |
+| <samp>p_meander</samp>      | <samp>1.4</samp>                  | float         | Meandering ratio parameter [dimensionless]. Should be >= 1. Fixed in time and space.                                      |
+| <samp>run                   </samp> | <samp>'P_DRT_16th_speed_meander.LPB.nc'</samp> | character     | Filename of the file containing speed and meander information calculated during preprocessing.   |
+
+### Calibration Options
+
+|     Option Name             |     Default Value                | Variable Type |  Description                                                                                      |
+|-----------------------------|----------------------------------|---------------|--------------------------------------------------------------------------------------------------|
+| <samp>c_obs_path</samp>     | <samp>'./data/obs/'</samp> | character     | Path to the directory with observation files for calibration.                                    |
+| <samp>c_obs_suffix</samp>   | <samp>'_Q_Month.Cmd.txt'</samp>    | character     | Suffix of the observation filenames for calibration. The filename starts with the station ID number (7 digits).                                                |
+| <samp>c_params_path</samp>  | <samp>'./data/params/'</samp> | character     | Path to the directory with parameter files used in calibration.                                  |
+| <samp>c_dir_seq_ifile</samp> | <samp>'DRT_16th_dir_seq.LPB.nc'</samp> | character     | Filename of the file containing the flow direction and sequence used in calibration.             |
+| <samp>c_dir_seq_ofile</samp> | <samp>'C_DRT_16th_dir_seq.LPB.nc'</samp> | character     | Filename of the file to store flow direction and sequence constrained to the gridcells with observations downstream. The rest of the domain is masked out.                        |
+| <samp>c_length_next_ifile</samp> | <samp>'P_DRT_16th_length_next.LPB.nc'</samp> | character     | Filename of the file containing length and next grid cells information used in calibration.      |
+| <samp>c_forcing_path</samp> | <samp>'./data/forcings/'</samp> | character     | Path to the directory with forcing files for calibration.                                        |
+| <samp>c_forcing_prefix</samp> | <samp>'TOTAL_RUNOFF_LaPlata.monmean.'</samp> | character     | Prefix of the forcing netCDF files used in calibration.                                          |
+| <samp>c_speed</samp>        | <samp>0.2, 0.5, 0.8, 1.1</samp>  | float array   | Flow velocity values [m s<sup>-1</sup>] to be tested in the calibration process.                    |
+| <samp>c_meander</samp>      | <samp>1.1, 1.4</samp>            | float array   | Meandering ratio values [dimensionless] to be tested in the calibration process.                       |
+| <samp>c_speed_meander_ofile</samp> | <samp>'C_DRT_16th_speed_meander.LPB.nc'</samp> | character     | Filename of the file containing calibrated speed and meander values.                        |
+| <samp>c_output_path</samp>  | <samp>'./data/output/'</samp> | character     | Path to store output files of the calibration simulations.                                                       |
+| <samp>c_output_prefix</samp> | <samp>'C_RIVER_FLOW_LaPlata.calibration.'</samp> | character     | Prefix of the output netCDF files of the calibration simulations.                                             |
+| <samp>c_spinup_years</samp> | <samp>1</samp>                    | integer       | Number of spinup years per cycle for the calibration simulations.                                                     |
+| <samp>c_spinup_cycles</samp> | <samp>1</samp>                    | integer       | Number of spinup cycles for the calibration simulations.                                                                             |
+| <samp>c_start</samp>        | <samp>2001</samp>                 | integer       | Four-digit year indicating the start of the calibration period.                                 |
+| <samp>c_end</samp>          | <samp>2010</samp>                 | integer       | Four-digit year indicating the end of the calibration period.                                   |
+
+### Running Options
+
+|     Option Name             |     Default Value                | Variable Type |  Description                                                                                      |
+|-----------------------------|----------------------------------|---------------|--------------------------------------------------------------------------------------------------|
+| <samp>r_forcing_path</samp> | <samp>'./data/forcings/'</samp> | character     | Path to the directory with forcing files for running.                                           |
+| <samp>r_forcing_prefix</samp> | <samp>'TOTAL_RUNOFF_LaPlata.monmean.'</samp> | character     | Prefix of the forcing netCDF files used in running.                                             |
+| <samp>r_params_path</samp>  | <samp>'./data/params/'</samp> | character     | Path to the directory with parameter files used in running.                                     |
+| <samp>r_dir_seq_ifile</samp> | <samp>'DRT_16th_dir_seq.LPB.nc'</samp> | character     | Filename of the file containing the flow direction and sequence used in running.                |
+| <samp>r_length_next_ifile</samp> | <samp>'P_DRT_16th_length_next.LPB.nc'</samp> | character     | Filename of the file containing length and next grid cells information used in running.         |
+| <samp>r_speed_meander_ifile</samp> | <samp>'P_DRT_16th_speed_meander.LPB.nc'</samp> | character     | Filename of the file containing speed and meander information used in running (either calibrated or uniform in the domain).        |
+| <samp>r_output_path</samp>  | <samp>'./data/output/'</samp> | character     | Path to store the running output files.                                                          |
+| <samp>r_output_prefix</samp> | <samp>'R_RIVER_FLOW_LaPlata.'</samp> | character     | Prefix of the output netCDF files of the running simulation.                                    |
+| <samp>r_restart</samp>      | <samp>.false.</samp>               | boolean       | <samp>'True'</samp>: Restarts the simulation from the last time-step of the file specified in <samp>r_restart_file</samp>. <br> <samp>'False'</samp>: Starts the simulation from scratch. |
+| <samp>r_restart_file</samp> | <samp>''</samp>                   | character     | Filename of the output file from where the simulation will be restarted.                         |
+| <samp>r_spinup_years</samp> | <samp>1</samp>                    | integer       | Number of spinup years per cycle used in running.                                               |
+| <samp>r_spinup_cycles</samp> | <samp>1</samp>                    | integer       | Number of spinup cycles used in running.                                                        |
+| <samp>r_start</samp>        | <samp>2001</samp>                 | integer       | Four-digit year indicating the start of the running period.                                     |
+| <samp>r_end</samp>          | <samp>2010</samp>                 | integer       | Four-digit year indicating the end of the running period.                                       |
+
+  
+## 3.5 Run your own simulation
+
+The basic steps to run your own simulations are:
+1. Prepare the forcing files as indicated in [Forcings](https://github.com/ovmuller/TRIPpy/wiki/3.-IO,-configuration,-and-run#forcings).
+2. Prepare the river network as indicated in [Parameters](https://github.com/ovmuller/TRIPpy/wiki/3.-IO,-configuration,-and-run#parameters).
+3. (Optional) Prepare the observation files as indicated in [Observations](https://github.com/ovmuller/TRIPpy/wiki/3.-IO,-configuration,-and-run#observations).
+4. Set the configuration in the `namelist.input` as indicated in [Configuration](https://github.com/ovmuller/TRIPpy/wiki/3.-IO,-configuration,-and-run#34-configuration).
+5. Run doing:
+```
+$ conda activate TRIPpy
+$ python TRIPpy.py 
+```
+5. Check the outputs in the output directory.
+
+And that's it!!!
 
 # **Documentation v1.0**
 
