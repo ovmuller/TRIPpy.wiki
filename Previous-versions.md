@@ -38,6 +38,541 @@ I would like to thank the following colleagues, whose comments and feedback have
 - Benoît Vannière
 - Reinhard Schiemann
 
+# 2. Setup and examples for running
+
+## 2.1 Setup
+
+In order to run TRIPpy, you need to have Anaconda installed on your machine. Anaconda is a popular Python distribution that includes the `conda` command-line tool. Visit the [Anaconda website](https://www.anaconda.com/products/individual) and download the appropriate version of Anaconda for your operating system (Windows, macOS, or Linux). Data files are all in netCDF format. To enhance your workflow when working with TRIPpy files, we recommend using `cdo` (Climate Data Operators), `ncdump`, and `ncview`. While not mandatory, these tools provide valuable functionalities for manipulating, examining, and visualizing netCDF files. 
+
+Then, download TRIPpy from [releases](https://github.com/ovmuller/TRIPpy/releases) and complete the setup doing:
+
+```
+$ tar xf TRIPpy-2.0.tar
+$ cd TRIPpy-2.0
+$ conda env create -f environment.yml
+```
+The `tar` command extract the files and folders of TRIPpy version X.Y, while the `conda` command creates the python environment with the packages needed to run the model. 
+
+**And that is it! The model is ready to be run.** But, before it, let's have an overview of the provided files and directories.
+
+### TRIPpy structure
+
+The TRIPpy.X.Y directory includes:
+```
+├── LICENSE
+├── README.md
+├── RELEASE_NOTES.md
+├── environment.yml
+├── namelist.input -> namelist.input.regional
+├── namelist.input.global
+├── namelist.input.regional
+├── TRIPpy.v2.0.py
+└── data
+    ├── forcings
+    │   ├── global
+    │   │   ├── land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001.nc
+    │   │   ├── land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002.nc
+    │   │   ├── land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003.nc
+    │   │   ├── land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2004.nc
+    │   │   ├── land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2005.nc
+    │   │   ├── land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2006.nc
+    │   │   ├── land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2007.nc
+    │   │   ├── land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2008.nc
+    │   │   ├── land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2009.nc
+    │   │   └── land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2010.nc
+    │   └── regional
+    │       ├── TOTAL_RUNOFF_LaPlata.monmean.2001.nc
+    │       ├── TOTAL_RUNOFF_LaPlata.monmean.2002.nc
+    │       ├── TOTAL_RUNOFF_LaPlata.monmean.2003.nc
+    │       ├── TOTAL_RUNOFF_LaPlata.monmean.2004.nc
+    │       ├── TOTAL_RUNOFF_LaPlata.monmean.2005.nc
+    │       ├── TOTAL_RUNOFF_LaPlata.monmean.2006.nc
+    │       ├── TOTAL_RUNOFF_LaPlata.monmean.2007.nc
+    │       ├── TOTAL_RUNOFF_LaPlata.monmean.2008.nc
+    │       ├── TOTAL_RUNOFF_LaPlata.monmean.2009.nc
+    │       └── TOTAL_RUNOFF_LaPlata.monmean.2010.nc
+    ├── params
+    │   ├── global
+    │   │   └── DRT_qd_dir_seq.nc
+    │   └── regional
+    │       └── DRT_10th_dir_seq.LPB.nc
+    ├── obs
+    │   └── regional
+    │       ├── 3265300_Q_Month.Cmd.txt
+    │       ├── 3265601_Q_Month.Cmd.txt
+    │       ├── 3268500_Q_Month.Cmd.txt
+    │       ├── 3268900_Q_Month.Cmd.txt
+    │       ├── 3269300_Q_Month.Cmd.txt
+    │       ├── 3368100_Q_Month.Cmd.txt
+    │       └── 3664160_Q_Month.Cmd.txt
+    └── output
+```
+`LICENSE` describes the license for the software.<br>
+`README.md` provides information about the repository.<br>
+`RELEASE_NOTES.md` provides the key changes in each new version of the model.<br>
+`environment.yml` contents information needed to create the python environment called trippy.<br>
+`namelist.input` is a configuration file to run the model. Note that it is a symbolic link to `nameless.input.regional`, i.e., you can have multiple configuration files and link to the one you wish to run. <br>
+`namelist.input.global` and `namelist.input.regional` are the configuration files for two separate simulations provided as examples. They are further explained below.<br>
+`TRIPpy.v2.0.py` has the entire code of the model.<br>
+Any TRIPpy simulation requires forcing files, parameter files, and generate output files. All these files are in netCDF format.  Observation files in txt formate are also required when calibration is activated. The `data` directory has four directories (`forcings`, `params`, `obs`, and `output`) that help to organise the simulation. Note that within those directories there are two sub-directories called `global` and `regional` that are used to run the two simulations proposed as examples of TRIPpy. Further details of these files are given below.
+
+## 2.2 Examples for running
+### Regional simulation
+
+This example simulates the Paraná river flow for the year 2019 at 0.1° resolution, forced by total runoff [kg m<sup>2</sup> s<sup>-1</sup>] from the WRF model. 
+To run the simulation execute:
+```
+$ conda activate trippy
+$ ln -s namelist.input.regional namelist.input
+$ python TRIPpy.v2.0.py
+```
+
+The `conda` command activates the environment with the python packages needed by the model.<br>
+The `namelist.input` is the file used by TRIPpy to read the configuration of the simulation. The `ln` command creates a symbolic link of `namelist.input.regional`, thus `namelist.input` adopts the configuration specified for the regional simulation.<br>
+The `python` command executes the simulation and displays information the below information on the screen. For a more detailed output, you can pass the `-v` (verbose) argument at the end of the `python` command, which provides additional details of the simulation.<br>
+
+```
+-------------------
+Running TRIPpy v2.0
+-------------------
+
+The workflow includes preprocess, calibration, and running.
+
+Preprocessing parameters for TRIPpy
+
+Calibrating parameters for monitored catchments
+
+Running TRIPpy v2.0 with speed=0.2 and meander=1.1
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.2 and meander=1.4
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.5 and meander=1.1
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.5 and meander=1.4
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.8 and meander=1.1
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.8 and meander=1.4
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=1.1 and meander=1.1
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=1.1 and meander=1.4
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Best parameterisation for stid 3664160: speed=1.1, meander=1.1
+
+Best parameterisation for stid 3368100: speed=0.2, meander=1.1
+
+Best parameterisation for stid 3268900: speed=1.1, meander=1.1
+
+Best parameterisation for stid 3268500: speed=1.1, meander=1.1
+
+Results saved to ./data/output/regional/calibration_tier_2.txt
+Plots saved to ./data/output/regional/stid*.png
+
+Running TRIPpy v2.0 with speed=0.2 and meander=1.1
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.2 and meander=1.4
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.5 and meander=1.1
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.5 and meander=1.4
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.8 and meander=1.1
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.8 and meander=1.4
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=1.1 and meander=1.1
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=1.1 and meander=1.4
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Best parameterisation for stid 3265300: speed=1.1, meander=1.1
+
+Results saved to ./data/output/regional/calibration_tier_1.txt
+Plots saved to ./data/output/regional/stid*.png
+
+Running TRIPpy v2.0 with speed=0.2 and meander=1.1
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.2 and meander=1.4
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.5 and meander=1.1
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.5 and meander=1.4
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.8 and meander=1.1
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=0.8 and meander=1.4
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=1.1 and meander=1.1
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Running TRIPpy v2.0 with speed=1.1 and meander=1.4
+Timestep: 42480 min.
+
+
+Estimating skill scores
+
+Best parameterisation for stid 3265601: speed=1.1, meander=1.1
+
+Best parameterisation for stid 3269300: speed=0.2, meander=1.4
+
+Results saved to ./data/output/regional/calibration_tier_0.txt
+Plots saved to ./data/output/regional/stid*.png
+
+Running TRIPpy simulation
+Timestep: 42480 min.
+
+--- 25.144582811991373 minutes ---
+```
+
+If there are not error messages **congratulations! You have run your first TRIPpy regional simulation.** Check the output files in `./data/output/regional/`.<br>
+
+### Global simulation
+
+This example simulates the flow of all rivers in the world (except in Antarctica) for the period 2001-2010 at 0.25° resolution, forced by total runoff [kg m<sup>2</sup> s<sup>-1</sup>] from the HadGEM3-GC31-HM-hist-1950_r1i1p1f1 simulation produced by the HadGEM3-GC31 GCM in the framework of the HighResMIP-CMIP6.
+ 
+To run the simulation execute:
+```
+$ conda activate trippy
+$ ln -s namelist.input.global namelist.input
+$ python TRIPpy.py -v
+```
+
+The `conda` command activates the environment with the python packages needed by the model.<br>
+The `namelist.input` is the file used by TRIPpy to read the configuration of the simulation. The `ln` command creates a symbolic link of `namelist.input.global`, thus `namelist.input` adopts the configuration specified for the global simulation.<br>
+The `python` command executes the simulation with verboze mode activated, which displays the following information on the screen:<br>
+
+```
+
+-------------------
+Running TRIPpy v2.0
+-------------------
+
+Reading namelist.input
+Read preprocess configuration
+Read run configuration
+Writing namelist.output.TRIPpy_v2.0
+
+The workflow includes preprocess, and running.
+
+Preprocessing parameters for TRIPpy
+
+Storing ./data/params/global/P_DRT_qd_length_next.nc
+
+Storing ./data/params/global/P_DRT_qd_speed_meander.LPB.nc
+
+Running TRIPpy simulation
+Timestep: 43200 min.
+
+Running spinup  1/6
+Loading land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear0_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear0_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear0_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear0_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear0_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear0_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear0_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear0_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear0_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear0_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear0_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear0_t011.nc
+Running spinup  2/6
+Loading land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear1_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear1_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear1_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear1_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear1_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear1_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear1_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear1_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear1_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear1_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear1_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear1_t011.nc
+Running spinup  3/6
+Loading land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear2_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear2_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear2_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear2_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear2_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear2_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear2_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear2_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear2_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear2_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear2_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle0_spinyear2_t011.nc
+Running spinup  4/6
+Loading land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear0_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear0_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear0_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear0_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear0_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear0_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear0_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear0_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear0_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear0_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear0_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear0_t011.nc
+Running spinup  5/6
+Loading land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear1_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear1_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear1_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear1_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear1_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear1_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear1_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear1_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear1_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear1_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear1_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear1_t011.nc
+Running spinup  6/6
+Loading land_mrro_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear2_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear2_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear2_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear2_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear2_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear2_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear2_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear2_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear2_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear2_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear2_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_spincycle1_spinyear2_t011.nc
+Running year 2001
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2001_t011.nc
+Running year 2002
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2002_t011.nc
+Running year 2003
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2003_t011.nc
+Running year 2004
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2004_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2004_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2004_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2004_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2004_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2004_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2004_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2004_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2004_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2004_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2004_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2004_t011.nc
+Running year 2005
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2005_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2005_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2005_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2005_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2005_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2005_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2005_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2005_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2005_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2005_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2005_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2005_t011.nc
+Running year 2006
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2006_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2006_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2006_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2006_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2006_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2006_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2006_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2006_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2006_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2006_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2006_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2006_t011.nc
+Running year 2007
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2007_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2007_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2007_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2007_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2007_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2007_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2007_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2007_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2007_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2007_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2007_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2007_t011.nc
+Running year 2008
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2008_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2008_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2008_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2008_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2008_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2008_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2008_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2008_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2008_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2008_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2008_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2008_t011.nc
+Running year 2009
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2009_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2009_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2009_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2009_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2009_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2009_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2009_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2009_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2009_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2009_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2009_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2009_t011.nc
+Running year 2010
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2010_t000.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2010_t001.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2010_t002.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2010_t003.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2010_t004.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2010_t005.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2010_t006.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2010_t007.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2010_t008.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2010_t009.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2010_t010.nc
+Storing ./data/output/global/rivers_qd_Lmon_HadGEM3-GC31-HM_hist-1950_r1i1p1f1_gn_2010_t011.nc
+--- 6.016012398401896 minutes ---
+```
+
+If there are not error messages **congratulations! You have run your first global TRIPpy simulation.** Check the output files in `./data/output/global/`.<br>
+
 
 
 
